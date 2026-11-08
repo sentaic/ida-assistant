@@ -2,6 +2,8 @@
 
 [English](README_en.md) | 简体中文
 
+*README.md 由 DeepSeek 1017 flash 生成，但已由作者审阅过
+
 把 IDA Pro 变成一个**能长期干活、又能被多个 AI agent 同时安全使用**的分析服务。
 
 它不需要你打开 IDA 图形界面，也不需要你守着它。你让 agent 去分析一个二进制，然后可以关掉
