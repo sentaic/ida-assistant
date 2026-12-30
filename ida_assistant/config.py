@@ -48,7 +48,7 @@ class Settings:
         parser.add_argument("--host", default="127.0.0.1")
         parser.add_argument("--port", type=int, default=8741)
         parser.add_argument(
-            "--agent", default="unspecified", help="Deployment identity (Codex/pi/etc.)"
+            "--agent", default="unspecified", help="Deployment identity (e.g. windows/wsl2/shared-http)"
         )
         parser.add_argument(
             "--project-root",

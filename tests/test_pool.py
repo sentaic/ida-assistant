@@ -88,10 +88,10 @@ class PoolTests(unittest.IsolatedAsyncioTestCase):
     async def test_existing_path_is_automatically_reused(self) -> None:
         (self.root / "shared.bin").write_bytes(b"x")
         pool = self.pool()
-        first = await pool.open("shared.bin", "codex", "codex", "friendly")
+        first = await pool.open("shared.bin", "agent-a", "agent-a", "friendly")
         manifest_path = self.root / ".ida" / "databases" / "friendly" / "database.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        second = await pool.open("shared.bin", "pi", "pi", "ignored-name")
+        second = await pool.open("shared.bin", "agent-b", "agent-b", "ignored-name")
         self.assertEqual(manifest["version"], 2)
         self.assertEqual(manifest["source"], str((self.root / "shared.bin").resolve()))
         self.assertEqual(manifest["database"], "databases/friendly/friendly.i64")

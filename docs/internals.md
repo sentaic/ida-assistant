@@ -85,7 +85,7 @@ session 目录恢复对应数据库。
 
 后台 runner 自己长期持有 `analysis-job.lock`，执行 IDA 时再持有 session 的 `worker.lock`；
 查询 worker 也使用同一 `worker.lock`，因此分析与查询不会同时写一个 IDB。项目级 numbered
-slot locks 让 `--max-workers` 对 Codex、pi 和多个 scheduler 启动的后台作业同样生效；额外
+slot locks 让 `--max-workers` 对多个客户端和多个 scheduler 启动的后台作业同样生效；额外
 作业停在 queued，不会绕过进程内 semaphore 无界启动 IDA。
 
 Windows scheduler 用 `CREATE_BREAKAWAY_FROM_JOB` 脱离带 kill-on-close 的宿主 Job（仅在
@@ -115,7 +115,7 @@ Job Object，设置 `KILL_ON_JOB_CLOSE` 并把自身及 IDA 子孙纳入其中�
 分析不再使用 `call-timeout`。因此 MCP 的 300 秒请求截止不会截断数分钟或数小时的完整
 自动分析；只需让 `open` 的短握手和普通查询落在客户端截止内。
 
-Codex/pi 示例用 270 秒 `call-timeout`，pi MCP 请求截止为 300 秒。客户端提前取消或
+默认示例用 270 秒 `call-timeout`，以兼容常见 300 秒的 MCP 客户端请求截止。客户端提前取消或
 超时不等于回滚，也不会重放原调用。该 worker 退出前 session 返回 `WORKER_DRAINING`
 或锁忙；同库跨 scheduler 的互斥锁保持占用。其他 session 可继续工作。保存期间显式
 abort/force-stop 同样拒绝执行。宿主强行终止整个进程树或系统断电不受此等待策略控制。
@@ -201,7 +201,7 @@ MCP 连接。服务直接读取源文件，不复制、硬链接或符号链接�
 唯一无法自动发现的是**返回语义变化**：名字与参数都没变，但结果的意思变了。这类只能靠升级后
 与旧结果对比。
 
-## CLI## CLI
+## CLI
 
 ```text
 python scripts/ida_lazy_mcp.py
@@ -227,8 +227,8 @@ CLI 是唯一配置来源，不读取插件私有环境变量。
 | 模板 | 生成方式 |
 | --- | --- |
 | `.mcp.json.template` | `scripts/install.ps1` 替换 `${IDA_ASSISTANT_*}` 后写出 `.mcp.json` |
-| `config/pi-stdio.mcp.json` | 手工替换占位符（WSL pi 用） |
-| `config/codex-http.mcp.json`、`config/pi-http.mcp.json` | 只含 `127.0.0.1` URL，通常无需修改 |
+| `config/wsl-stdio.mcp.json` | 手工替换占位符（WSL2 stdio 透传用） |
+| `config/http.mcp.json` | 只含 `127.0.0.1` URL，通常无需修改 |
 
 ## 测试
 

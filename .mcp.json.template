@@ -5,7 +5,7 @@
       "args": [
         "${IDA_ASSISTANT_ROOT}\\scripts\\ida_lazy_mcp.py",
         "--transport", "stdio",
-        "--agent", "codex-windows",
+        "--agent", "windows",
         "--worker-command", "${IDA_ASSISTANT_PYTHON}",
         "--ida-dir", "${IDA_ASSISTANT_IDA_DIR}",
         "--pythonpath", "${IDA_ASSISTANT_IDA_MCP_PATH}",
