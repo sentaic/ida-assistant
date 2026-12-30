@@ -28,6 +28,9 @@ venv/
 config/*.local.json
 .env
 
+# --- Rust ---
+rust/target/
+
 # --- Editors / OS ---
 .vscode/
 .idea/

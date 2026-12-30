@@ -1,0 +1,31 @@
+[package]
+name = "ida-cli"
+version = "2.0.0"
+edition = "2021"
+description = "Low-memory Rust CLI, on-demand daemon, and detached job runner for IDA Pro 9.4"
+license = "MIT"
+
+[[bin]]
+name = "ida-cli"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
