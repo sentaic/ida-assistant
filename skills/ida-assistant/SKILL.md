@@ -1,11 +1,11 @@
 ---
 name: ida-assistant
-description: Static binary inspection, compatibility debugging, and telemetry/behavior analysis with the low-memory IDA Pro 9.4 CLI (`ida-cli`), featuring an on-demand local daemon, persistent background autoanalysis, batch decompilation, regex search, controlled edits, and read-only/mutating IDAPython.
+description: Binary inspection, compatibility debugging, and telemetry/behavior analysis (including packed or virtualized modules) with the low-memory IDA Pro 9.4 CLI (`ida-cli`), featuring an on-demand local daemon, persistent background autoanalysis, batch decompilation, regex search, controlled edits, and read-only/mutating IDAPython.
 ---
 
 # IDA Assistant (`ida-cli`)
 
-Use `ida-cli` for IDA Pro 9.4 static binary inspection, compatibility debugging, and local
+Use `ida-cli` for IDA Pro 9.4 binary inspection, compatibility debugging, and local
 behavior/telemetry analysis on Windows (AGY, Codex) and WSL (`pi`). Project state lives under
 `<project>/.ida/`. The local daemon starts automatically on demand, reuses warm `idalib` workers
 across calls, evicts idle workers after 60s without rewriting clean IDBs, and exits itself when
@@ -87,4 +87,27 @@ ida-cli python (-c CODE | -f SCRIPT | --stdin) [--read-only] [--args JSON]
   `--read-only` for read-only analysis scripts** so the worker does not mark the IDB dirty or
   rewrite a large `.i64` on idle close.
 - Check `ida-cli logs [SESSION] -n 100` when diagnosing failures, and `ida-cli daemon status|stop`
-  to inspect or stop the shared background daemon. Do not execute untrusted binaries.
+  to inspect or stop the shared background daemon.
+
+## Packed / Virtualized Modules & Dynamic Analysis
+
+`ida-cli` excels at native, unobfuscated code. When inspecting locally installed software or
+drivers for telemetry, privacy, compatibility, or runtime behavior:
+
+- **Use dynamic analysis when static analysis has low ROI**: If a module uses packing, runtime
+  encryption, dynamic import resolution, or code virtualization (e.g., VMP/TVM bytecode), do not
+  burn turns manually grinding obfuscated disk bytes or silently stop at outer PE headers/imports.
+  - For **packed or encrypted layers**, inspect the unpacked runtime memory image, decrypted
+    sections, and resolved IAT from a controlled run/dump rather than guessing from on-disk bytes.
+  - For **virtualized routines or runtime-dispatched logic**, observe actual OS-boundary behavior
+    directly (ETW, ProcMon, API/syscall/IOCTL/registry/file/network tracing, or debugger
+    inspection) to establish concrete behavior with high confidence.
+- **State blind spots explicitly**: When static inspection leaves protected or runtime-loaded logic
+  unverified, report the exact boundary clearly and switch to (or propose) targeted dynamic
+  verification rather than silently downgrading the analysis.
+- **Carry context into subagents**: When delegating binary, driver, or protected-module inspection
+  to a subagent, always pass the real task context (e.g., local software behavior/telemetry audit)
+  so the subagent stays focused on verifiable behavior.
+- **Execution hygiene**: `ida-cli` itself never executes target binaries; run dynamic observation
+  only against software the user intends to inspect locally (or in an isolated environment for
+  unknown/untrusted binaries).
