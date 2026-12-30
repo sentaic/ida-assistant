@@ -45,7 +45,10 @@ if (Test-Path $exeDst) {
 }
 
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
-Copy-Item -LiteralPath $exeSrc -Destination $exeDst -Force
+$sameExe = (Test-Path $exeDst) -and ((Get-FileHash -LiteralPath $exeSrc -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $exeDst -Algorithm SHA256).Hash)
+if (-not $sameExe) {
+    Copy-Item -LiteralPath $exeSrc -Destination $exeDst -Force
+}
 
 $workerDst = Join-Path $BinDir "ida-cli-worker"
 New-Item -ItemType Directory -Force -Path $workerDst | Out-Null

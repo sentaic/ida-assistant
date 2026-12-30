@@ -93,9 +93,11 @@ def main() -> int:
     # Preserve clean protocol channel before loading libida.
     proto_out = _init_protocol_pipe()
 
-    repo_root = str(Path(__file__).resolve().parents[1])
-    if repo_root not in sys.path:
-        sys.path.insert(0, repo_root)
+    worker_dir = Path(__file__).resolve().parent
+    repo_root = worker_dir.parent
+    for entry in (str(worker_dir), str(repo_root)):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
     idalib_py = str(Path(args.idalib_python).resolve())
     if idalib_py not in sys.path:
         sys.path.insert(0, idalib_py)
@@ -119,8 +121,12 @@ def main() -> int:
         import idaapi
         import idautils
 
-        from worker import ida_edit_ops as edit_ops
-        from worker import ida_read_ops as read_ops
+        if worker_dir.name == "worker":
+            from worker import ida_edit_ops as edit_ops
+            from worker import ida_read_ops as read_ops
+        else:
+            import ida_edit_ops as edit_ops
+            import ida_read_ops as read_ops
     finally:
         _flush_c_stdio()
 

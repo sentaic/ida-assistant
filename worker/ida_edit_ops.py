@@ -16,7 +16,10 @@ import idaapi
 import idautils
 import idc
 
-from .ida_read_ops import invalidate_caches, parse_address
+try:
+    from .ida_read_ops import invalidate_caches, parse_address
+except ImportError:
+    from ida_read_ops import invalidate_caches, parse_address
 
 
 def _refresh_decompiler(ea: int) -> None:
