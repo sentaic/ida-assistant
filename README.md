@@ -2,13 +2,13 @@
 
 [English](README_en.md) | 简体中文
 
-面向 IDA Pro 9.4 的**超低内存 Rust CLI + 按需守护进程 + 零依赖 `idalib` worker**，供 AGY、Codex、WSL `pi` 与终端共享使用。
+面向 IDA Pro 9.4 的**超低内存 Rust CLI + 按需守护进程 + 零依赖 `idalib` worker**，供 Windows / WSL 终端及各类 AI 编程代理共享使用。
 
 把「耗时的完整自动分析」和「毫秒级热查询」拆开，同时彻底告别 MCP 的常驻上下文税与多进程内存膨胀：
 
 - **Rust 单二进制（~680 KB）**：集 CLI、按需自启本机守护进程、独立 `idat.exe` 后台作业监控于一身；空闲 3 分钟自动退出（**0 MB 常驻**），运行期守护进程仅占 **~2–6 MB**。
 - **零第三方依赖 `idalib` worker**：直接调用 IDA 9.4 官方 `idalib` + 标准库 Python（不再依赖 `ida-pro-mcp`、`FastMCP`、`pydantic`），私有管道走独立 fd NDJSON，不受 `libida` 控制台输出污染。
-- **共享多项目池 & 自动定位 `.ida`**：默认沿当前目录向上查找 `.ida`，跨 AGY / Codex / WSL `pi` 共用同一份热 worker 池与 Windows 字节范围锁。
+- **共享多项目池 & 自动定位 `.ida`**：默认沿当前目录向上查找 `.ida`，跨多个终端与 AI 代理会话共用同一份热 worker 池与 Windows 字节范围锁。
 - **完整持久化分析与安全边界**：`open` 提交脱离父 Job 的后台 `idat.exe` 作业，完成后原子发布 IDB；只读查询与 `python --read-only` 不标脏、空闲关闭不重写 IDB；支持批量反编译/反汇编/xrefs、流式 `/regex/` 过滤、超大函数分页截断和快速未加载字节检测。
 
 ## 前置条件
@@ -20,16 +20,16 @@
 | Python | 任意 CPython 3.11+（自动探测 `uv` 托管的 CPython 或 `PATH` 中的 `python.exe`，**无需 venv 或 pip 包**） |
 | 构建（仅从源码编译时） | Rust toolchain (`cargo build --release`) |
 
-> 项目根须在 Windows 文件系统上；在 WSL 中于 `/mnt/c/...`、`/mnt/d/...` 下执行会自动转换路径，`/home/...` 等 WSL Linux 文件系统会在分析阶段明确报 `WSL_LINUX_FILESYSTEM_UNSUPPORTED`。
+> 项目根须在 Windows 文件系统上；在 WSL 中于 `/mnt/<drive>/...` 下执行会自动转换路径，`/home/...` 等 WSL Linux 文件系统会在分析阶段明确报 `WSL_LINUX_FILESYSTEM_UNSUPPORTED`。
 
 ## 安装
 
 ```powershell
 # 编译并安装 ida-cli.exe、worker 脚本与全局 Skill（~/.agents/skills/ida-assistant）
-pwsh -File scripts/install-cli.ps1 -Build
+powershell -ExecutionPolicy Bypass -File scripts/install-cli.ps1 -Build
 ```
 
-默认安装到 `%USERPROFILE%\.local\bin\ida-cli.exe` 与 `ida-cli-worker\`，并自动写入 `%USERPROFILE%\.agents\skills\ida-assistant\SKILL.md`（AGY 与 Codex 自动发现；WSL `pi` 可软链到 `~/.pi/agent/skills/ida-assistant` 并放一份薄 wrapper 到 `~/.pi/agent/bin/ida-cli`）。
+默认安装到 `%USERPROFILE%\.local\bin\ida-cli.exe` 与 `ida-cli-worker\`，并自动写入 `%USERPROFILE%\.agents\skills\ida-assistant\SKILL.md`（支持 `~/.agents/skills/` 规范的代理工具可自动发现；WSL 中可将技能目录软链至对应路径，并在 `~/.local/bin/ida-cli` 放置薄包装脚本转发调用 `ida-cli.exe`）。
 
 ## 常用命令
 
@@ -66,7 +66,7 @@ ida-cli daemon stop
 ## 架构概览
 
 ```text
-AGY / Codex / WSL pi / Terminal
+AI Agents / Windows & WSL Terminals
         │  ida-cli <cmd>  (Rust 680 KB, ~0 token 常驻)
         ▼  127.0.0.1:<ephemeral> + CSPRNG bearer token
 ida-cli _daemon (Rust, ~3-6 MB, 空闲自动退出 -> 0 MB)

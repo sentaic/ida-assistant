@@ -6,7 +6,7 @@ description: Binary inspection, compatibility debugging, and telemetry/behavior 
 # IDA Assistant (`ida-cli`)
 
 Use `ida-cli` for IDA Pro 9.4 binary inspection, compatibility debugging, and local
-behavior/telemetry analysis on Windows (AGY, Codex) and WSL (`pi`). Project state lives under
+behavior/telemetry analysis on Windows and WSL. Project state lives under
 `<project>/.ida/`. The local daemon starts automatically on demand, reuses warm `idalib` workers
 across calls, evicts idle workers after 60s without rewriting clean IDBs, and exits itself when
 idle (0 MB resident memory).
@@ -16,7 +16,7 @@ idle (0 MB resident memory).
 Global flags work anywhere on the command line:
 
 - `-p, --project <DIR>`: project root owning `.ida` (default: walks up from `$PWD` to find an
-  existing `.ida`, otherwise `$PWD`). In WSL, `/mnt/c/...` and `/mnt/d/...` are translated
+  existing `.ida`, otherwise `$PWD`). In WSL, `/mnt/<drive>/...` paths are translated
   automatically; WSL Linux filesystem paths (`/home/...`) are rejected at analysis time.
 - `-s, --session <NAME>`: target session (overrides `$IDA_SESSION` and `.ida/current-session`).
   **Always pass `-s <session>` when running parallel agents or inspecting multiple binaries.**

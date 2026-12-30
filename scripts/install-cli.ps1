@@ -6,7 +6,7 @@
     Copies the compiled release binary (`rust\target\release\ida-cli.exe`) and
     `worker\` scripts into `$BinDir` (default: `$env:USERPROFILE\.local\bin`),
     and installs the unified `ida-assistant` Skill into `$env:USERPROFILE\.agents\skills\ida-assistant`
-    (discovered automatically by AGY and Codex).
+    (discovered automatically by agents supporting the `~/.agents/skills/` convention).
 #>
 param(
     [string]$BinDir = (Join-Path $env:USERPROFILE ".local\bin"),
