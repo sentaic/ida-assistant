@@ -1,14 +1,15 @@
 ---
 name: ida-assistant
-description: Reverse engineer binaries or IDBs with the low-memory IDA Pro 9.4 CLI (`ida-cli`), featuring an on-demand local daemon, persistent background autoanalysis, batch decompilation, regex search, controlled edits, and read-only/mutating IDAPython.
+description: Static binary inspection, compatibility debugging, and telemetry/behavior analysis with the low-memory IDA Pro 9.4 CLI (`ida-cli`), featuring an on-demand local daemon, persistent background autoanalysis, batch decompilation, regex search, controlled edits, and read-only/mutating IDAPython.
 ---
 
 # IDA Assistant (`ida-cli`)
 
-Use `ida-cli` for IDA Pro 9.4 reverse engineering on Windows (AGY, Codex) and WSL (`pi`). Project
-state lives under `<project>/.ida/`. The local daemon starts automatically on demand, reuses warm
-`idalib` workers across calls, evicts idle workers after 60s without rewriting clean IDBs, and exits
-itself when idle (0 MB resident memory).
+Use `ida-cli` for IDA Pro 9.4 static binary inspection, compatibility debugging, and local
+behavior/telemetry analysis on Windows (AGY, Codex) and WSL (`pi`). Project state lives under
+`<project>/.ida/`. The local daemon starts automatically on demand, reuses warm `idalib` workers
+across calls, evicts idle workers after 60s without rewriting clean IDBs, and exits itself when
+idle (0 MB resident memory).
 
 ## Targeting projects and sessions
 
